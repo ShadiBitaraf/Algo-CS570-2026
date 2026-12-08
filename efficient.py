@@ -120,8 +120,13 @@ def last_row(X, Y):
     return prev
 
 #Efficient Algorithm
+
+# Stop splitting and use basic_algo once either string is this short.
+# Largest value we tested (1 to 1024) before memory started to rise.
+THRESHOLD = 64
+
 def efficient_align(X, Y):
-    if len(X) < 2 or len(Y) < 2:
+    if len(X) <= THRESHOLD or len(Y) <= THRESHOLD:
         _, a,b = basic_algo(X, Y)
         return a,b
     
@@ -165,11 +170,11 @@ def efficient(input_file, output_file):
     memory_consumed = process_memory()
 
     with open(output_file, "w") as file:
-        file.write(f"Cost of alignment: {alignment_cost(a,b)}\n")
-        file.write(f"First string alignment: {a}\n")
-        file.write(f"Second string alignment: {b}\n" )
-        file.write(f"Time in milliseconds: {time_taken}\n")
-        file.write(f"Memory in Kilobytes: {memory_consumed}\n")
+        file.write(f"{alignment_cost(a,b)}\n")
+        file.write(f"{a}\n")
+        file.write(f"{b}\n" )
+        file.write(f"{time_taken}\n")
+        file.write(f"{memory_consumed}\n")
 
 if __name__ == "__main__":
     efficient(sys.argv[1], sys.argv[2])
