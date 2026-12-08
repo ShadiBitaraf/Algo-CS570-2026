@@ -49,14 +49,24 @@ def basic_algo(s1:str, s2:str):
     for j in range(cols):
         opt[0][j] = j * gap_cost
 
+    s2_idx = [idx[c] for c in s2]           # look up s2's letters once
     for i in range(1, rows):
-        for j in range(1, cols):
-            
-            opt[i][j] = min (
-                opt[i - 1][j - 1] + pair_cost[idx[s1[i - 1]]][idx[s2[j - 1]]],
-                opt[i - 1][j] + gap_cost,
-                opt[i][j - 1] + gap_cost
-            )
+        costs = pair_cost[idx[s1[i - 1]]]   # costs for this letter of s1
+        prev = opt[i - 1]
+        curr = opt[i]
+        diag = prev[0]
+        left = curr[0]
+        for j, y in enumerate(s2_idx, 1):
+            up = prev[j]
+            best = diag + costs[y]          # match/mismatch
+            if up + gap_cost < best:        # gap in s2
+                best = up + gap_cost
+            if left + gap_cost < best:      # gap in s1
+                best = left + gap_cost
+            curr[j] = best
+            # moving one cell right: up becomes diag, this cell becomes left
+            diag = up
+            left = best
 
     cost = opt[rows - 1][cols - 1]
 

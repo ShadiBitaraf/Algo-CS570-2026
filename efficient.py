@@ -51,14 +51,24 @@ def basic_algo(s1:str, s2:str):
     for j in range(cols):
         opt[0][j] = j * gap_cost
 
+    s2_idx = [idx[c] for c in s2]           # look up s2's letters once
     for i in range(1, rows):
-        for j in range(1, cols):
-            
-            opt[i][j] = min (
-                opt[i - 1][j - 1] + pair_cost[idx[s1[i - 1]]][idx[s2[j - 1]]],
-                opt[i - 1][j] + gap_cost,
-                opt[i][j - 1] + gap_cost
-            )
+        costs = pair_cost[idx[s1[i - 1]]]   # costs for this letter of s1
+        prev = opt[i - 1]
+        curr = opt[i]
+        diag = prev[0]
+        left = curr[0]
+        for j, y in enumerate(s2_idx, 1):
+            up = prev[j]
+            best = diag + costs[y]          # match/mismatch
+            if up + gap_cost < best:        # gap in s2
+                best = up + gap_cost
+            if left + gap_cost < best:      # gap in s1
+                best = left + gap_cost
+            curr[j] = best
+            # moving one cell right: up becomes diag, this cell becomes left
+            diag = up
+            left = best
 
     cost = opt[rows - 1][cols - 1]
 
@@ -107,15 +117,24 @@ def mismatch(p, q):
     return pair_cost[idx[p]][idx[q]]
 
 def last_row(X, Y):
+    y_idx = [idx[c] for c in Y]             # look up Y's letters once
     prev = [j * gap_cost for j in range(len(Y) + 1)]
-    for i in range(1, len(X)+ 1):
-        curr = [i * gap_cost] + [0] * len(Y)
-        for j in range(1, len(Y) + 1):
-            curr[j] = min(
-                prev[j - 1] + mismatch(X[i - 1], Y[j - 1]),  # match/mismatch
-                prev[j] + gap_cost,                              # gap in Y
-                curr[j - 1] + gap_cost,                          # gap in X
-            )
+    for i in range(1, len(X) + 1):
+        costs = pair_cost[idx[X[i - 1]]]    # costs for this letter of X
+        diag = prev[0]
+        left = i * gap_cost
+        curr = [left]
+        for j, y in enumerate(y_idx, 1):
+            up = prev[j]
+            best = diag + costs[y]          # match/mismatch
+            if up + gap_cost < best:        # gap in Y
+                best = up + gap_cost
+            if left + gap_cost < best:      # gap in X
+                best = left + gap_cost
+            curr.append(best)
+            # moving one cell right: up becomes diag, this cell becomes left
+            diag = up
+            left = best
         prev = curr
     return prev
 
