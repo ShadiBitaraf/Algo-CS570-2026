@@ -1,3 +1,7 @@
+import sys
+import time
+from resource import getrusage, RUSAGE_SELF
+
 #Input String Generator
 def generate_input_strings(file_path):
     """
@@ -37,7 +41,7 @@ pair_cost = [
 idx = {'A': 0, 'C': 1, 'G': 2, 'T': 3}
 
 #Basic Alignment Algorithm
-def basic(s1:str, s2:str):
+def basic_algo(s1:str, s2:str):
 
     rows = len(s1) + 1
     cols = len(s2) + 1
@@ -57,7 +61,47 @@ def basic(s1:str, s2:str):
                 opt[i][j - 1] + gap_cost
             )
 
-    return opt[rows - 1][cols - 1]
+    cost = opt[rows - 1][cols - 1]
+
+    # walk back from the bottom-right corner, at each cell taking whichever
+    # move produced its value; this builds both alignments in reverse
+    align1 = []
+    align2 = []
+    i = rows - 1
+    j = cols - 1
+
+    while i > 0 and j > 0:
+        if opt[i][j] == opt[i - 1][j - 1] + pair_cost[idx[s1[i - 1]]][idx[s2[j - 1]]]:
+            # s1[i - 1] is matched with s2[j - 1]
+            align1.append(s1[i - 1])
+            align2.append(s2[j - 1])
+            i -= 1
+            j -= 1
+        elif opt[i][j] == opt[i - 1][j] + gap_cost:
+            # s1[i - 1] is matched with a gap
+            align1.append(s1[i - 1])
+            align2.append('_')
+            i -= 1
+        else:
+            # s2[j - 1] is matched with a gap
+            align1.append('_')
+            align2.append(s2[j - 1])
+            j -= 1
+
+    # one string is used up, so whatever is left of the other is all gaps
+    while i > 0:
+        align1.append(s1[i - 1])
+        align2.append('_')
+        i -= 1
+    while j > 0:
+        align1.append('_')
+        align2.append(s2[j - 1])
+        j -= 1
+
+    return cost, ''.join(reversed(align1)), ''.join(reversed(align2))
+
+
+#*********************************************************************************************************
 
 #Functions needed for the Efficient Version
 def mismatch(p, q):
@@ -79,7 +123,7 @@ def last_row(X, Y):
 #Efficient Algorithm
 def efficient_align(X, Y):
     if len(X) < 2 or len(Y) < 2:
-        return basic(X, Y)
+        return basic_algo(X, Y)
     
     mid = len(X)//2
     n = len(Y)
@@ -95,16 +139,27 @@ def efficient_align(X, Y):
 def alignment_cost(a, b):
     return sum(gap_cost if p == "_" or q == "_" else mismatch(p, q) for p, q in zip(a, b))
 
+def process_memory():
+    # peak memory of the whole run
+    memory_consumed = getrusage(RUSAGE_SELF).ru_maxrss
+    # ru_maxrss is in KB on Linux, but in bytes on macOS
+    if sys.platform == "darwin":
+        memory_consumed /= 1024
+    return float(memory_consumed)
+
 def efficient(input_file, output_file):
 
     X,Y=generate_input_strings(input_file)
     
+    start_time = time.time()
     a,b=efficient_align(X, Y)
-    #Calulations go here
+    end_time = time.time()
+    time_taken = (end_time - start_time)*1000
+    memory_consumed = process_memory
 
     with open(output_file, "w") as file:
-        file.write("Cost of alignment:" + alignment_cost(a,b))
-        file.write("First string alignment:" + X)
-        file.write("Second string alignment:" + Y)
-        file.write("Time in miliseconds:"+ m_time)
-        file.write("Memory in Kilobytes:"+ kilobytes)
+        file.write(f"Cost of alignment: {alignment_cost(a,b)}\n")
+        file.write(f"First string alignment: {a}\n")
+        file.write(f"Second string alignment: {b}\n" )
+        file.write(f"Time in milliseconds: {time_taken}\n")
+        file.write(f"Memory in Kilobytes: {memory_consumed}\n")
