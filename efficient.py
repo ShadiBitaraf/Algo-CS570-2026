@@ -1,6 +1,5 @@
 import sys
 import time
-from resource import getrusage, RUSAGE_SELF
 
 #Input String Generator
 def generate_input_strings(file_path):
@@ -123,7 +122,8 @@ def last_row(X, Y):
 #Efficient Algorithm
 def efficient_align(X, Y):
     if len(X) < 2 or len(Y) < 2:
-        return basic_algo(X, Y)
+        _, a,b = basic_algo(X, Y)
+        return a,b
     
     mid = len(X)//2
     n = len(Y)
@@ -140,7 +140,14 @@ def alignment_cost(a, b):
     return sum(gap_cost if p == "_" or q == "_" else mismatch(p, q) for p, q in zip(a, b))
 
 def process_memory():
+    if sys.platform == "win32":
+        import psutil
+        process = psutil.Process()
+        memory_info=process.memory_info()
+        memory_consumed = int(memory_info.rss/1024)
+        return float(memory_consumed)
     # peak memory of the whole run
+    from resource import getrusage, RUSAGE_SELF
     memory_consumed = getrusage(RUSAGE_SELF).ru_maxrss
     # ru_maxrss is in KB on Linux, but in bytes on macOS
     if sys.platform == "darwin":
@@ -155,7 +162,7 @@ def efficient(input_file, output_file):
     a,b=efficient_align(X, Y)
     end_time = time.time()
     time_taken = (end_time - start_time)*1000
-    memory_consumed = process_memory
+    memory_consumed = process_memory()
 
     with open(output_file, "w") as file:
         file.write(f"Cost of alignment: {alignment_cost(a,b)}\n")
@@ -163,3 +170,6 @@ def efficient(input_file, output_file):
         file.write(f"Second string alignment: {b}\n" )
         file.write(f"Time in milliseconds: {time_taken}\n")
         file.write(f"Memory in Kilobytes: {memory_consumed}\n")
+
+if __name__ == "__main__":
+    efficient(sys.argv[1], sys.argv[2])
