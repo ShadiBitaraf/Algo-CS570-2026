@@ -182,9 +182,9 @@ def efficient(input_file, output_file):
 
     X,Y=generate_input_strings(input_file)
     
-    start_time = time.time()
+    start_time = time.perf_counter()
     a,b=efficient_align(X, Y)
-    end_time = time.time()
+    end_time = time.perf_counter()
     time_taken = (end_time - start_time)*1000
     memory_consumed = process_memory()
 
