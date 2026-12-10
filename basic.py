@@ -115,20 +115,25 @@ def process_memory():
         memory_consumed /= 1024
     return float(memory_consumed)
 
-input_file = sys.argv[1]
-output_file = sys.argv[2]
+def main():
+    input_file = sys.argv[1]
+    output_file = sys.argv[2]
 
-s1, s2 = generate_input_strings(input_file)
+    s1, s2 = generate_input_strings(input_file)
 
-start_time = time.time()
-cost, align1, align2 = basic_algo(s1, s2)
-end_time = time.time()
-time_taken = (end_time - start_time) * 1000
-memory_consumed = process_memory()
+    start_time = time.perf_counter()
+    cost, align1, align2 = basic_algo(s1, s2)
+    end_time = time.perf_counter()
+    time_taken = (end_time - start_time) * 1000
+    memory_consumed = process_memory()
 
-with open(output_file, "w") as out:
-    out.write(f"{cost}\n")
-    out.write(f"{align1}\n")
-    out.write(f"{align2}\n")
-    out.write(f"{time_taken}\n")
-    out.write(f"{memory_consumed}\n")
+    with open(output_file, "w") as out:
+        out.write(f"{cost}\n")
+        out.write(f"{align1}\n")
+        out.write(f"{align2}\n")
+        out.write(f"{time_taken}\n")
+        out.write(f"{memory_consumed}\n")
+
+
+if __name__ == "__main__":
+    main()
